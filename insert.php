@@ -14,13 +14,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         
         // Get form data
-        $full_name = $_POST['full_name'];
+        $full_name = trim($_POST['full_name']);
         $dob = $_POST['dob'];
         $gender = $_POST['gender'];
-        $course = $_POST['course'];
+        $course = trim($_POST['course']);
         $year_level = $_POST['year_level'];
-        $contact_number = $_POST['contact_number'];
-        $email = $_POST['email'];
+        $contact_number = trim($_POST['contact_number']);
+        $email = trim($_POST['email']);
 
         // Server-side validation
         if (empty($full_name) || empty($dob) || empty($gender) || empty($course) || 
@@ -36,7 +36,31 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             throw new Exception("Year level must be between 1 and 5");
         }
 
-        // Prepare Insert student
+        // Handle file upload validation first
+        $upload_success = false;
+        $upload_dir = '/var/www/html/uploads/students/';
+        
+        if (isset($_FILES['student_photo']) && $_FILES['student_photo']['error'] == 0) {
+            // Create upload directory if it doesn't exist
+            if (!is_dir($upload_dir)) {
+                mkdir($upload_dir, 0777, true);
+            }
+            
+            // Validate file type
+            $allowed_types = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+            $file_type = $_FILES['student_photo']['type'];
+            
+            if (!in_array($file_type, $allowed_types)) {
+                throw new Exception("Only JPEG, PNG, and GIF files are allowed");
+            }
+            
+            // Check file size (max 5MB)
+            if ($_FILES['student_photo']['size'] > 5 * 1024 * 1024) {
+                throw new Exception("File size must be less than 5MB");
+            }
+        }
+
+        // Insert student data
         $sql = "INSERT INTO students (full_name, dob, gender, course, year_level, contact_number, email) 
                 VALUES (:full_name, :dob, :gender, :course, :year_level, :contact_number, :email)";
         
@@ -67,13 +91,17 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 if (move_uploaded_file($_FILES['student_photo']['tmp_name'], $photo_path)) {
                     $upload_success = true;
                 } else {
-                    // If file upload fails, we might want to delete the student record or just continue without the photo
-                    throw new Exception("Failed to upload file");
+                    throw new Exception("Failed to upload file. Check directory permissions.");
                 }
             }
 
+            $message = "Student registration successful! Student ID: $student_id";
+            if ($upload_success) {
+                $message .= " Photo uploaded successfully.";
+            }
+
             echo "<script>
-                    alert('Student registration successful! Student ID: $student_id');
+                    alert('$message');
                     window.location.href = 'form.html';
                   </script>";
         } else {
@@ -85,12 +113,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         
     } catch (PDOException $e) {
         echo "<script>
-                alert('Database Error: " . $e->getMessage() . "');
+                alert('Database Error: " . addslashes($e->getMessage()) . "');
                 window.history.back();
               </script>";
     } catch (Exception $e) {
         echo "<script>
-                alert('Error: " . $e->getMessage() . "');
+                alert('Error: " . addslashes($e->getMessage()) . "');
                 window.history.back();
               </script>";
     }
