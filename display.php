@@ -231,7 +231,7 @@ try {
                                 $photo_found = false;
                                 $extensions = ['jpg', 'jpeg', 'png', 'gif'];
                                 foreach ($extensions as $ext) {
-                                    $photo_path = "uploads/students/{$student['id']}.{$ext}";
+                                    $photo_path = "uploads/students/{$student['id']}";
                                     if (file_exists($photo_path)) {
                                         echo "<img src='{$photo_path}' alt='Student Photo' class='student-photo'>";
                                         $photo_found = true;
