@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>School Admission Portal</title>
+    <!-- Link to CSS -->
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <div class="container">
+      
+        <div class="main-title">School Admission Portal</div>
+        
+        <form id="admissionForm" method="post" autocomplete="off" enctype="multipart/form-data" action="insert.php">
+            <label for="full-name">Full Name</label>
+            <input type="text" name="full_name" id="full-name" required />
+
+            <label for="dob">Date of Birth</label>
+            <input type="date" name="dob" id="dob" required />
+
+            <div class="radio-group">
+                <label>Gender:</label>
+                <label>
+                    <input type="radio" name="gender" value="Male" required /> Male
+                </label>
+                <label>
+                    <input type="radio" name="gender" value="Female" required /> Female
+                </label>
+                <label>
+                    <input type="radio" name="gender" value="Other" required /> Other
+                </label>
+            </div>
+
+            <label for="course">Course or Program</label>
+            <input type="text" name="course" id="course" required />
+
+            <label for="year-level">Year Level</label>
+            <input type="number" name="year_level" id="year-level" min="1" max="5" required />
+
+            <label for="contact-number">Contact Number</label>
+            <input type="text" name="contact_number" id="contact-number" required />
+
+            <label for="email">Email Address</label>
+            <input type="email" name="email" id="email" required />
+
+            <label for="student-photo">Upload Student Photo</label>
+            <input type="file" name="student_photo" id="student-photo" accept="image/*" required />
+
+            <div style="display: flex; justify-content: space-between;">
+                <button type="submit" class="register-btn">Submit</button>
+                <button type="reset" class="reset-btn" onclick="confirmReset()">Reset</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // form reset
+        function confirmReset() {
+            if (confirm("Are you sure you want to reset the form?")) {
+                document.getElementById("admissionForm").reset();
+            }
+        }
+    </script>
+</body>
+</html>

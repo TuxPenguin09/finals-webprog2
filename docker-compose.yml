@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  # PHP Apache service
+  web:
+    build: .
+    container_name: web21_finals_web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html
+      - ./uploads_data:/var/www/html/uploads
+    depends_on:
+      - db
+    environment:
+      - DB_HOST=db
+      - DB_USER=root
+      - DB_PASSWORD=rootpassword
+      - DB_NAME=school_db
+    networks:
+      - web21_network
+
+  # MySQL database service
+  db:
+    image: mysql:8.0
+    container_name: web21_finals_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: school_db
+      MYSQL_USER: web21_user
+      MYSQL_PASSWORD: web21_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./school_db.sql:/docker-entrypoint-initdb.d/school_db.sql
+    networks:
+      - web21_network
+
+  # phpMyAdmin service
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: web21_finals_phpmyadmin
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: rootpassword
+      MYSQL_ROOT_PASSWORD: rootpassword
+    depends_on:
+      - db
+    networks:
+      - web21_network
+
+volumes:
+  mysql_data:
+
+networks:
+  web21_network:
+    driver: bridge
